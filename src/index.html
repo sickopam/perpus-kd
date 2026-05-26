@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; img-src 'self' data:">
+  <title>Pustaka Karangduwet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="logo">◈</span>
+    <span class="title">Pustaka <strong>Karangduwet</strong></span>
+  </div>
+  <div class="topbar-right">
+    <span class="pill" id="scan-status">● Siap</span>
+    <span class="clock" id="clock">--:--</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <nav>
+      <div class="sidebar-logo">
+        <img src="asset/logopp.png" alt="Logo Perpustakaan" />
+      </div>
+      <p class="nav-label">Menu</p>
+      <button class="nav-item active" data-view="catalog">
+        <span>📚</span><span>Katalog</span>
+        <span class="badge" id="badge-catalog">—</span>
+      </button>
+      <button class="nav-item" data-view="borrow">
+        <span>↗</span><span>Dipinjam</span>
+        <span class="badge" id="badge-borrow">0</span>
+      </button>
+      <button class="nav-item" data-view="history">
+        <span>🗂</span><span>Riwayat</span>
+      </button>
+      <button class="nav-item" data-view="dashboard">
+        <span>◎</span><span>Ringkasan</span>
+      </button>
+      <hr class="divider">
+      <p class="nav-label">Aksi Cepat</p>
+      <button class="nav-item" id="btn-loan"><span>＋</span><span>Catat Pinjaman</span></button>
+      <button class="nav-item" id="btn-scan"><span>▦</span><span>Scan Barcode</span></button>
+    </nav>
+    <div class="sidebar-stats">
+      <div class="stat-row"><span>Koleksi</span>  <strong id="sf-total">—</strong></div>
+      <div class="stat-row"><span>Tersedia</span> <strong class="green" id="sf-available">—</strong></div>
+      <div class="stat-row"><span>Dipinjam</span> <strong class="amber" id="sf-borrowed">—</strong></div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- CATALOG -->
+    <section class="view active" id="view-catalog">
+      <div class="toolbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="search-input" type="text" placeholder="Cari judul atau nomor buku…" autocomplete="off">
+          <button id="search-clear" class="clear-btn">✕</button>
+        </div>
+        <button class="btn green" id="btn-scan-2">▦ Scan</button>
+      </div>
+      <div class="filter-bar">
+        <button class="chip active" data-filter="all">Semua</button>
+        <button class="chip" data-filter="available">Tersedia</button>
+        <button class="chip" data-filter="borrowed">Dipinjam</button>
+        <button class="chip" data-filter="Buku">Buku</button>
+        <button class="chip" data-filter="Lain-lain">Lain-lain</button>
+        <span id="filter-count" class="count-label">— item</span>
+      </div>
+
+      <!-- book grid -->
+      <div class="catalog-scroll">
+        <div class="book-grid" id="book-grid"></div>
+        <p class="state-msg" id="catalog-empty" hidden>Tidak ada buku ditemukan.</p>
+      </div>
+
+      <!-- pagination -->
+      <div class="pagination" id="pagination">
+        <button class="page-btn" id="page-prev">← Sebelumnya</button>
+        <span class="page-info" id="page-info">—</span>
+        <button class="page-btn" id="page-next">Selanjutnya →</button>
+      </div>
+    </section>
+
+    <!-- DIPINJAM -->
+    <section class="view" id="view-borrow">
+      <div class="view-head">
+        <h1>Buku Dipinjam</h1>
+        <button class="btn green" id="btn-loan-2">＋ Tambah Pinjaman</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="borrow-thead"><tr>
+            <th data-col="no">No.</th>
+            <th data-col="nama">Judul</th>
+            <th data-col="peminjam">Peminjam</th>
+            <th data-col="tgl_pinjam">Tgl Pinjam</th>
+            <th data-col="tgl_kembali">Tgl Kembali</th>
+            <th data-col="status">Status</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="borrow-tbody"></tbody>
+        </table>
+        <p class="state-msg" id="borrow-empty" hidden>Belum ada buku yang dipinjam.</p>
+      </div>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section class="view" id="view-history">
+      <div class="view-head">
+        <h1>Riwayat Pengembalian</h1>
+        <button class="btn ghost" id="btn-clear-history">🗑 Hapus Riwayat</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="history-thead"><tr>
+            <th data-col="no">No.</th>
+            <th data-col="nama">Judul</th>
+            <th data-col="peminjam">Peminjam</th>
+            <th data-col="tgl_pinjam">Dipinjam</th>
+            <th data-col="returned_at">Dikembalikan</th>
+          </tr></thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+        <p class="state-msg" id="history-empty" hidden>Belum ada riwayat.</p>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="view" id="view-dashboard">
+      <div class="view-head"><h1>Ringkasan</h1></div>
+      <div class="dash-scroll">
+        <div class="dash-stats">
+          <div class="dash-card green-card"><div class="big-num" id="d-total">—</div><div>Total Koleksi</div></div>
+          <div class="dash-card"><div class="big-num" id="d-books">—</div><div>Jumlah Buku</div></div>
+          <div class="dash-card"><div class="big-num" id="d-borrowed">—</div><div>Dipinjam</div></div>
+          <div class="dash-card"><div class="big-num" id="d-returned">—</div><div>Dikembalikan</div></div>
+        </div>
+        <h2 class="dash-label">Aktivitas Terbaru</h2>
+        <div id="activity-list"><p class="state-msg">Belum ada aktivitas.</p></div>
+        <h2 class="dash-label">Koleksi per Tahun</h2>
+        <div class="year-chart" id="year-chart"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- DETAIL PANEL -->
+<aside class="detail-panel" id="detail-panel">
+  <div class="dp-head">
+    <div>
+      <p class="dp-label">Detail Buku</p>
+      <p class="dp-no" id="dp-no">No. —</p>
+    </div>
+    <button class="icon-btn" id="dp-close">✕</button>
+  </div>
+  <div class="dp-body">
+    <div class="dp-cover" id="dp-cover"></div>
+    <dl id="dp-info"></dl>
+  </div>
+  <div class="dp-foot" id="dp-foot"></div>
+</aside>
+
+<!-- MODAL: Pinjam -->
+<div class="overlay" id="modal-loan" hidden>
+  <div class="modal">
+    <h2>Catat Peminjaman</h2>
+    <p class="modal-sub">Pilih buku dan masukkan data peminjam</p>
+    <label>Buku<select class="input" id="loan-book"></select></label>
+    <label>Nama Peminjam<input class="input" id="loan-name" type="text" placeholder="Nama lengkap…" autocomplete="off"></label>
+    <label>Batas Kembali<input class="input" id="loan-date" type="date"></label>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close="modal-loan">Batal</button>
+      <button class="btn green" id="loan-confirm">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Scan -->
+<div class="overlay" id="modal-scan" hidden>
+  <div class="modal">
+    <h2>Scan Barcode</h2>
+    <p class="modal-sub">Scan barcode buku atau ketik nomor secara manual</p>
+    <div class="scan-zone" id="scan-zone">
+      <div class="scan-anim"><div class="scan-line"></div></div>
+      <p class="scan-hint" id="scan-hint">Menunggu scanner…</p>
+      <input class="input scan-input" id="scan-input" type="text" placeholder="No. buku (cth: 42)" autocomplete="off">
+    </div>
+    <div class="green-box" id="scan-result" hidden>
+      <p class="scan-result-title" id="scan-result-title"></p>
+      <p class="scan-result-sub"   id="scan-result-sub"></p>
+    </div>
+    <div class="red-box" id="scan-miss" hidden>Buku tidak ditemukan.</div>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close="modal-scan">Tutup</button>
+      <button class="btn green" id="scan-go" hidden>Lihat Detail</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Kembalikan -->
+<div class="overlay" id="modal-return" hidden>
+  <div class="modal">
+    <h2>Kembalikan Buku</h2>
+    <p class="modal-sub" id="return-info"></p>
+    <div class="green-box" style="margin-top:4px">Konfirmasi pengembalian buku ini?</div>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close="modal-return">Batal</button>
+      <button class="btn green" id="return-confirm">Ya, Sudah Kembali</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="index.js"></script>
+</body>
+</html>
